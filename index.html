@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0a0b0e">
+<meta name="description" content="Win 神・催眠術 — 繁體文字・粵語播音・教學與實踐系統">
+<title>Win 神・催眠術</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand" id="brandBtn">
+      <div class="avatar" aria-hidden="true">催</div>
+      <div class="brand-text">
+        <div class="brand-title">Win 神・催眠術</div>
+        <div class="brand-sub">繁體文字・粵語播音 教學與實踐系統</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="themeBtn" title="切換光暗" aria-label="切換光暗"></button>
+      <button class="icon-btn" id="searchQuickBtn" title="全文搜尋" aria-label="全文搜尋"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+    </div>
+  </header>
+
+  <main id="main"></main>
+
+  <div id="player" class="player hidden" role="region" aria-label="粵語播音播放器">
+    <div class="player-progress">
+      <input type="range" id="seek" min="0" max="1000" value="0" aria-label="播放進度">
+    </div>
+    <div class="player-row">
+      <button class="pbtn" id="prevSeg" title="上一段">◀◀</button>
+      <button class="pbtn main" id="playBtn" title="播放／暫停">▶</button>
+      <button class="pbtn" id="nextSeg" title="下一段">▶▶</button>
+      <div class="player-meta">
+        <div class="player-title" id="playerTitle">—</div>
+        <div class="player-time" id="playerTime">0:00 / 0:00</div>
+      </div>
+      <button class="pbtn small" id="rateBtn" title="語速">1倍</button>
+      <button class="pbtn small" id="closePlayer" title="收起播放器">✕</button>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button data-tab="home" class="active"><span data-ico="home"></span>主頁</button>
+    <button data-tab="courses"><span data-ico="courses"></span>課程</button>
+    <button data-tab="practice"><span data-ico="practice"></span>實踐</button>
+    <button data-tab="search"><span data-ico="search"></span>搜尋</button>
+    <button data-tab="settings"><span data-ico="settings"></span>設定</button>
+  </nav>
+</div>
+<audio id="audio" preload="metadata"></audio>
+<script src="app.js"></script>
+</body>
+</html>
