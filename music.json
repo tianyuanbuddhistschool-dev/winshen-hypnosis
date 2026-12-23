@@ -97,5 +97,14 @@
   "scene": "激發動力・未來演進・自信",
   "subtitle": "柔和律動 ambient，為自信與改變注入動力。",
   "dur": 600
+ },
+ {
+  "id": "divine",
+  "file": "music/g_divine.mp3",
+  "title": "神聖本源",
+  "cat": "高頻療癒",
+  "scene": "深層放鬆・睡前・靜心",
+  "subtitle": "963Hz 高頻療癒音樂，適合深層放鬆、睡前與靜心。",
+  "dur": 600
  }
 ]

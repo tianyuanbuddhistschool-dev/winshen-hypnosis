@@ -229,7 +229,7 @@ function renderHome(m) {
       <div class="hero-emblem" aria-hidden="true"></div>
       <div class="hero-kicker">我親身讀完，親身帶你練</div>
       <h1>Win 神・催眠術</h1>
-      <p>我將全書 36 章、36 張技術卡、25 套親身引導（逐套讀畀你聽）、自我催眠同 11 首場景催眠音樂，一次過整理好陪住你。</p>
+      <p>我將全書 36 章、36 張技術卡、25 套親身引導（逐套讀畀你聽）、自我催眠同 12 首場景催眠音樂，一次過整理好陪住你。</p>
       <div class="stats">
         <div class="stat"><b>${d.chapters.length}</b><span>章節</span></div>
         <div class="stat"><b>${(d.totalChars/10000).toFixed(1)}萬</b><span>繁體字</span></div>
@@ -250,7 +250,7 @@ function renderHome(m) {
       <div class="card entry" id="eCourse"><div class="ico">課</div><h3>陪你逐章讀</h3><p>36 章由基礎到實作，每章配一張技術卡，我逐段粵語讀畀你聽。</p></div>
       <div class="card entry" id="ePractice"><div class="ico">行</div><h3>帶你親身練</h3><p>25 套粵語引導，我逐套讀畀你聽，連呼吸節拍、計時同場景配樂。</p></div>
       <div class="card entry" id="eSelf"><div class="ico">我</div><h3>自我催眠</h3><p>4 段粵語引導：入門、安睡、自信、減壓，每段配步驟。</p></div>
-      <div class="card entry" id="eMusic"><div class="ico">音</div><h3>催眠音樂</h3><p>11 首場景配樂：深層催眠、薩滿鼓、禪修、安睡雨聲、落地覺察。</p></div>
+      <div class="card entry" id="eMusic"><div class="ico">音</div><h3>催眠音樂</h3><p>12 首場景配樂：深層催眠、薩滿鼓、禪修、安睡雨聲、落地覺察、高頻療癒。</p></div>
       <div class="card entry" id="eSearch"><div class="ico">尋</div><h3>幫你喺書入面搵</h3><p>講個關鍵字，我即刻搵出相關段落讀畀你聽。</p></div>
       <div class="card entry" id="eBookmark"><div class="ico">記</div><h3>我替你記低</h3><p>你鍾意嘅段落同體會，我幫你收好。</p></div>
     </div>
@@ -486,7 +486,7 @@ function renderMusic(m) {
   const cur = S.music.find(x => x.id === S.musicId) || S.music[0];
   if (!cur) { m.innerHTML = '<div class="card">讀唔到音樂資料</div>'; return; }
   const cats = [...new Set(S.music.map(t => t.cat))];
-  const catNote = { '深層催眠':'低頻 drone，帶意識慢慢沉落去', '薩滿旅程':'鼓聲引路，向內探索', '禪修靜心':'空靈靜坐，覺察當下', '安睡助眠':'雨聲與催眠音景，陪住入睡', '落地覺察':'自然聲場，感官復位', '自我催眠':'極簡氛圍，建立自信與動力' };
+  const catNote = { '深層催眠':'低頻 drone，帶意識慢慢沉落去', '薩滿旅程':'鼓聲引路，向內探索', '禪修靜心':'空靈靜坐，覺察當下', '安睡助眠':'雨聲與催眠音景，陪住入睡', '落地覺察':'自然聲場，感官復位', '自我催眠':'極簡氛圍，建立自信與動力', '高頻療癒':'963Hz 高頻療癒，回到內在平靜' };
   m.innerHTML = `
     <div class="section-title"><h2>催眠音樂</h2><small>${S.music.length} 首 · 按場景分類 · 固定音量</small></div>
     <div class="card music-now">
@@ -565,7 +565,7 @@ function renderSettings(m) {
     </div>
     <div class="card" style="margin-top:12px">
       <div style="font-weight:700;color:var(--gold2)">離線預載我嘅播音（全部音檔）</div>
-      <p style="font-size:12px;color:var(--muted)">第一次開 App，我會自動將全部 <b>${total}</b> 個音檔——36 章書本播音、25 套引導、4 段自我催眠、3 條呼吸語音、11 首催眠音樂——收好喺手機離線快取（約 190MB，建議連 Wi-Fi）。之後飛航模式都聽到；裝成應用程式後，手機熄屏都繼續播。</p>
+      <p style="font-size:12px;color:var(--muted)">第一次開 App，我會自動將全部 <b>${total}</b> 個音檔——36 章書本播音、25 套引導、4 段自我催眠、3 條呼吸語音、12 首催眠音樂——收好喺手機離線快取（約 190MB，建議連 Wi-Fi）。之後飛航模式都聽到；裝成應用程式後，手機熄屏都繼續播。</p>
       <div class="progress-track"><i style="width:${Math.round(cached / Math.max(total,1) * 100)}%"></i></div>
       <div id="preloadTxt" style="font-size:12px;color:var(--green);margin:6px 0 10px">已收好 ${cached} / ${total} 個音檔${cached>=total?'（全部就緒，可以飛航模式聽）':''}</div>
       <button class="btn btn-gold btn-sm" id="preloadBtn">即刻預載全部音檔</button>
