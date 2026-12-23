@@ -1,7 +1,7 @@
 [
  {
   "id": "rapport",
-  "chapter": 10,
+  "chapter": 9,
   "title": "建立信任同心靈親和感",
   "desc": "所有催眠都由安全感開始：先接軌，後引導。",
   "steps": [
@@ -22,7 +22,7 @@
  },
  {
   "id": "observe",
-  "chapter": 11,
+  "chapter": 10,
   "title": "讀心法．敏銳觀察",
   "desc": "由細節讀取對方狀態：姿態、呼吸、用詞、眼神，建立理解同信任。",
   "steps": [
@@ -43,7 +43,7 @@
  },
  {
   "id": "modality",
-  "chapter": 12,
+  "chapter": 11,
   "title": "配合表象系統",
   "desc": "用對方慣用嘅感官語言溝通，親和感立即提升。",
   "steps": [
@@ -64,7 +64,7 @@
  },
  {
   "id": "motivation",
-  "chapter": 13,
+  "chapter": 12,
   "title": "激發改變嘅動力",
   "desc": "找出唔改變嘅代價同改變嘅好處，令潛意識願意行。",
   "steps": [
@@ -85,7 +85,7 @@
  },
  {
   "id": "target",
-  "chapter": 13,
+  "chapter": 12,
   "title": "設定清晰催眠目標",
   "desc": "入催眠前，先鎖定一個正向、具體、可量度嘅目標。",
   "steps": [
@@ -127,7 +127,7 @@
  },
  {
   "id": "progressive",
-  "chapter": 16,
+  "chapter": 15,
   "title": "漸進肌肉放鬆誘導",
   "desc": "由頭到腳逐個部位放鬆，係最穩陣嘅入門誘導。",
   "steps": [
@@ -149,7 +149,7 @@
  },
  {
   "id": "deepen",
-  "chapter": 16,
+  "chapter": 15,
   "title": "深化：電梯與數數",
   "desc": "由十數到一，或坐電梯落樓層，逐層進入更深放鬆。",
   "steps": [
@@ -170,7 +170,7 @@
  },
  {
   "id": "suggestion",
-  "chapter": 15,
+  "chapter": 16,
   "title": "設計有效催眠指令",
   "desc": "正向、簡單、具體、切合動機、重複，並先建立 YES SET。",
   "steps": [
@@ -192,7 +192,7 @@
  },
  {
   "id": "posthyp",
-  "chapter": 15,
+  "chapter": 16,
   "title": "後催眠暗示．觸發錨定",
   "desc": "為未來某個情境預先設定提示，到時自然進入理想狀態。",
   "steps": [
@@ -517,7 +517,7 @@
  },
  {
   "id": "ground",
-  "chapter": 16,
+  "chapter": 15,
   "title": "安全返嚟．五感落地",
   "desc": "每次練習完必修：五感落地，完整清醒。",
   "steps": [
