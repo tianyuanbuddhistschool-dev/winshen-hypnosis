@@ -13,48 +13,24 @@ const ICONS = {
   home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z"/></svg>',
   courses: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-7a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h7z"/></svg>',
   practice: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>',
+  music: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/></svg>',
   search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>',
   settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></svg>',
 };
 
 const S = {
-  data: null, tab: 'home', cat: '全部', chapterId: null,
+  data: null, cards: [], practices: [], selfs: [], music: [],
+  tab: 'home', cat: '全部', chapterId: null, selfId: null,
   theme: LS('hyp_theme') || 'dark', fs: +(LS('hyp_fs') || 17),
   rate: +(LS('hyp_rate') || 1), bookmarks: JSON.parse(LS('hyp_bm') || '[]'),
   progress: JSON.parse(LS('hyp_prog') || '{}'), notes: JSON.parse(LS('hyp_notes') || '{}'),
   searchQ: '', activeSeg: -1, preloaded: +(LS('hyp_preloaded') || 0),
   practiceSel: null, timerSec: 0, timerRun: false, breathOn: false, breathPhase: 0,
+  musicId: LS('hyp_music') || 'm01', musicOn: false, cardOpen: false,
 };
 
-/* 我跟住書入面嘅技術，自己整理出嚟嘅八套親身引導 */
-const PRACTICES = [
-  { id:'rapport', chapter:10, title:'我帶你建立親和感', desc:'我讀完書之後最深嘅體會：所有催眠都由「安全感」開始，先接軌，先可以引導。',
-    steps:['我會用柔和語調同你同步呼吸，等身心先安靜落嚟。','我會跟住你慣用嘅感官語言（睇得到／聽得到／感覺到）去講。','先配合你而家嘅狀態，再一步一步帶去新可能。','我會用「係嘅，而且……」陪你行，唔會否定你。'],
-    dur:300, breath:[4,4,6] },
-  { id:'target', chapter:13, title:'我幫你設定催眠目標', desc:'入催眠之前，我會先同你鎖定一個清晰、正向、對你整體生活都好嘅目標。',
-    steps:['我會問：你想得到乜，唔係想擺脫乜。','我會問：達成之後，你會睇到、聽到、感覺到啲乜。','我會同你確認吓呢個改變會唔會影響其他部分。','最後我會將目標收成一句肯定句，交畀你嘅潛意識。'],
-    dur:300, breath:[4,4,6] },
-  { id:'seeding', chapter:14, title:'我幫你種下改變嘅種子', desc:'我會喺對話入面，預先將安全、放鬆同改變嘅暗示，輕輕種落你嘅潛意識。',
-    steps:['我會不時講「當你準備好嘅時候……」','我會用「可以」「或許」「慢慢」留選擇畀你，唔逼你。','我會描述具體感官：手臂變輕、呼吸變慢、肩頭鬆落。','我會重複關鍵句，等佢慢慢發芽。'],
-    dur:300, breath:[4,7,8] },
-  { id:'deepen', chapter:16, title:'我帶你進入深層放鬆', desc:'呢個係我每日都會自己做嘅一套：由表層放鬆，一層一層落去。',
-    steps:['我會請你輕閉雙眼，吸氣、慢慢呼出，總共三次。','我會由額頭、眼瞼、下巴、肩、手、腹、腿，逐處放鬆。','我會由十數到一，每數一個字，人就再沉一層。','我會先同你約定安全詞，隨時可以清醒返。'],
-    dur:600, breath:[4,7,8] },
-  { id:'suggestion', chapter:15, title:'我替你設計有效嘅催眠指令', desc:'我學到最重要嘅一課：潛意識唔鍾意硬指令，鍾意柔和、正向、有留白嘅說話。',
-    steps:['我會用現在式、正向講法：「我感到平靜」，唔講「我唔緊張」。','我會喺關鍵字前加停頓，等句說話落得實。','我會由最細嘅一步開始，容許你用最舒服嘅方式回應。','講完之後我會留白十至二十秒，唔急住填滿沉默。'],
-    dur:300, breath:[4,4,6] },
-  { id:'armlevitation', chapter:22, title:'我帶你體驗升手現象', desc:'書入面最經典嘅現象，我會一步步陪你，讓潛意識自己證明畀你睇。',
-    steps:['我會請你放平右手，留意手掌嘅溫度同重量。','我會引導你想像一條暖暖嘅細線，輕輕牽起手腕。','我會慢慢講「愈來愈輕、緩緩向上」，交由潛意識完成。','到舒服高度我會穩住，再慢慢放回，同埋稱讚你。'],
-    dur:600, breath:[4,4,6] },
-  { id:'pain', chapter:28, title:'我帶你轉化痛症不適', desc:'我會陪你將痛覺一步步拉遠、變淡，讓身體慢慢鬆返落嚟。',
-    steps:['我先帶你進入深度放鬆，呼吸變得均勻。','我會請你將唔舒服，想像成有顏色、形狀、溫度嘅一件物體。','我會陪你慢慢改佢嘅顏色、大細、距離，等佢愈來愈遠。','我會為嗰個位置植入清涼、被照顧嘅感覺。','完結前我一定會完整叫醒你，返返嚟清清楚楚。'],
-    dur:600, breath:[4,7,8] },
-  { id:'beliefsteps', chapter:35, title:'我陪你重整限制信念', desc:'我會陪你返去信念最先形成嗰一刻，溫柔啲同當時嘅自己講話，再裝入新信念。',
-    steps:['我會先同你認出嗰句限制自己嘅說話。','我會陪你追溯佢第一次出現嘅畫面同年代。','我會以而家嘅你，去同理當時嗰個細路，放低舊情緒。','我會喺安全狀態下，植入新嘅支持性信念，想像未來印證。','我會請你記低三日內出現嘅微小轉變。'],
-    dur:900, breath:[4,7,8] },
-];
-
 const A = $('#audio');
+const BGM = $('#bgm');
 
 function boot() {
   document.documentElement.dataset.theme = S.theme;
@@ -62,20 +38,23 @@ function boot() {
   document.querySelectorAll('[data-ico]').forEach(el => el.innerHTML = ICONS[el.dataset.ico] || '');
   syncThemeIcon();
   bindGlobal();
-  fetch('data.json').then(r => r.json()).then(d => {
-    S.data = d;
+  Promise.all([
+    fetch('data.json').then(r => r.json()),
+    fetch('cards.json').then(r => r.json()).catch(() => []),
+    fetch('practices.json').then(r => r.json()).catch(() => []),
+    fetch('self_hypnosis.json').then(r => r.json()).catch(() => []),
+    fetch('music.json').then(r => r.json()).catch(() => []),
+  ]).then(([d, cards, prac, selfs, music]) => {
+    S.data = d; S.cards = cards; S.practices = prac; S.selfs = selfs; S.music = music;
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     render();
     startPreload();
-  }).catch(e => { $('#main').innerHTML = '<div class="card">我暫時讀唔到教材資料：' + esc(e) + '</div>'; });
+  }).catch(e => { $('#main').innerHTML = '<div class="card">我暫時讀唔到資料：' + esc(e) + '</div>'; });
 }
-function syncThemeIcon() {
-  // 深色用太陽（撳去變淺），淺色用月亮（撳去變深）
-  $('#themeBtn').innerHTML = S.theme === 'dark' ? SUN : MOON;
-}
+function syncThemeIcon() { $('#themeBtn').innerHTML = S.theme === 'dark' ? SUN : MOON; }
 
 function bindGlobal() {
-  document.querySelectorAll('#bottomNav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.chapterId = null; stopAudio(); render(); });
+  document.querySelectorAll('#bottomNav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.chapterId = null; S.selfId = null; stopAudio(); render(); });
   $('#brandBtn').onclick = () => { S.tab = 'home'; S.chapterId = null; render(); };
   $('#themeBtn').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme; syncThemeIcon(); LSset('hyp_theme', S.theme); };
   $('#searchQuickBtn').onclick = () => { S.tab = 'search'; S.chapterId = null; render(); setTimeout(() => $('#searchInput')?.focus(), 60); };
@@ -93,7 +72,6 @@ function bindGlobal() {
   });
   _initBackgroundPlayGuard();
 }
-
 function _initBackgroundPlayGuard() {
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.setActionHandler('play', () => playAudio());
@@ -102,11 +80,11 @@ function _initBackgroundPlayGuard() {
   navigator.mediaSession.setActionHandler('nexttrack', () => jumpSegment(1));
   navigator.mediaSession.setActionHandler('stop', () => stopAudio());
 }
-function _ensureMediaSession() {
+function _ensureMediaSession(title) {
   if (!('mediaSession' in navigator)) return;
   try {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: curChapter()?.title || 'Win 神・催眠術',
+      title: title || curChapter()?.title || 'Win 神・催眠術',
       artist: '我（大衛）用粵語讀畀你聽',
       album: 'Win 神・催眠術',
       artwork: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
@@ -116,7 +94,9 @@ function _ensureMediaSession() {
   } catch {}
 }
 
-function curChapter() { return S.data?.chapters.find(c => c.id === S.chapterId) || null; }
+function curChapter() { return S.chapterId != null ? S.data?.chapters.find(c => c.id === S.chapterId) || null : null; }
+function curSelf() { return S.selfId ? S.selfs.find(x => x.id === S.selfId) || null : null; }
+function curCard() { return curChapter() ? S.cards.find(c => c.id === S.chapterId) : null; }
 function saveProgress() {
   const c = curChapter(); if (!c) return;
   S.progress[c.id] = { at: A.currentTime || 0, pct: A.duration ? Math.min(1, A.currentTime / A.duration) : 0 };
@@ -124,7 +104,7 @@ function saveProgress() {
 }
 function playChapter(id, segIdx = 0) {
   const c = S.data.chapters.find(x => x.id === id); if (!c) return;
-  S.chapterId = id; S.activeSeg = segIdx;
+  S.chapterId = id; S.selfId = null; S.activeSeg = segIdx; S.cardOpen = false;
   A.src = c.audio; A.playbackRate = S.rate;
   const seg = c.segments[segIdx] || c.segments[0];
   A.currentTime = seg ? seg.start : 0;
@@ -134,9 +114,19 @@ function playChapter(id, segIdx = 0) {
   if (S.tab === 'courses' || S.tab === 'home') { S.tab = 'reader'; render(); }
   else if (S.tab === 'reader') renderReader();
 }
+function playSelf(id) {
+  const s = S.selfs.find(x => x.id === id); if (!s) return;
+  S.selfId = id; S.chapterId = null; S.activeSeg = -1;
+  A.src = 'audio/self_' + s.id + '.mp3'; A.playbackRate = S.rate;
+  $('#player').classList.remove('hidden');
+  updatePlayerMeta();
+  playAudio();
+  renderSelf();
+}
 function playAudio() {
   if (!A.src) return;
-  _ensureMediaSession(); // 必須喺 play() 之前同步註冊
+  const s = curSelf();
+  _ensureMediaSession(s ? s.title : undefined);
   A.play().catch(e => console.warn('播唔到', e));
   $('#playBtn').textContent = '❚❚';
   if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing';
@@ -151,12 +141,24 @@ function jumpSegment(d) {
   renderReader(); updatePlayerMeta();
 }
 function updatePlayerMeta() {
+  const s = curSelf();
+  if (s) {
+    $('#playerTitle').textContent = '我讀緊：' + s.title;
+    $('#rateBtn').textContent = (S.rate === 1 ? '1' : S.rate) + '倍';
+    $('#playerTime').textContent = fmt(A.currentTime) + ' / ' + fmt(A.duration || s.duration);
+    return;
+  }
   const c = curChapter(); if (!c) return;
   $('#playerTitle').textContent = '我讀緊：' + (c.id + 1) + '. ' + c.title;
   $('#rateBtn').textContent = (S.rate === 1 ? '1' : S.rate) + '倍';
   $('#playerTime').textContent = fmt(A.currentTime) + ' / ' + fmt(A.duration || c.duration);
 }
 function onTime() {
+  if (S.selfId) {
+    $('#seek').value = A.duration ? Math.round(A.currentTime / A.duration * 1000) : 0;
+    updatePlayerMeta();
+    return;
+  }
   const c = curChapter(); if (!c || !c.segments.length) return;
   const t = A.currentTime;
   let lo = 0, hi = c.segments.length - 1;
@@ -173,12 +175,14 @@ function onTime() {
 }
 
 function render() {
-  document.querySelectorAll('#bottomNav button').forEach(b => b.classList.toggle('active', b.dataset.tab === (S.tab === 'reader' ? 'courses' : S.tab)));
+  document.querySelectorAll('#bottomNav button').forEach(b => b.classList.toggle('active', b.dataset.tab === (S.tab === 'reader' ? 'courses' : S.tab === 'selfhyp' ? 'practice' : S.tab)));
   const m = $('#main');
   if (S.tab === 'reader' && S.chapterId != null) return renderReader(m);
+  if (S.tab === 'selfhyp') return renderSelf();
   if (S.tab === 'home') return renderHome(m);
   if (S.tab === 'courses') return renderCourses(m);
   if (S.tab === 'practice') return renderPractice(m);
+  if (S.tab === 'music') return renderMusic(m);
   if (S.tab === 'search') return renderSearch(m);
   if (S.tab === 'bookmarks') return renderBookmarks(m);
   if (S.tab === 'settings') return renderSettings(m);
@@ -194,7 +198,7 @@ function renderHome(m) {
     <div class="hero">
       <div class="hero-kicker">我親身讀完，親身帶你練</div>
       <h1>Win 神・催眠術</h1>
-      <p>我將全書 36 章成一章一章陪你讀、一段一段讀畀你聽、一步一步帶你做。</p>
+      <p>我將全書 36 章、36 張技術卡、25 套親身引導、自我催眠同 4 首催眠音樂，一次過整理好陪住你。</p>
       <div class="stats">
         <div class="stat"><b>${d.chapters.length}</b><span>章節</span></div>
         <div class="stat"><b>${(d.totalChars/10000).toFixed(1)}萬</b><span>繁體字</span></div>
@@ -212,10 +216,12 @@ function renderHome(m) {
     </div>
     <div class="section-title"><h2>你想我帶你去做乜？</h2><small>全本離線都聽到</small></div>
     <div class="grid">
-      <div class="card entry" id="eCourse"><div class="ico">課</div><h3>陪你逐章讀</h3><p>36 章由基礎到實作，我逐段用粵語男聲讀畀你聽。</p></div>
-      <div class="card entry" id="ePractice"><div class="ico">行</div><h3>帶你親身練</h3><p>我整理咗 8 套引導，連呼吸節拍同計時都陪你。</p></div>
+      <div class="card entry" id="eCourse"><div class="ico">課</div><h3>陪你逐章讀</h3><p>36 章由基礎到實作，每章配一張技術卡，我逐段粵語讀畀你聽。</p></div>
+      <div class="card entry" id="ePractice"><div class="ico">行</div><h3>帶你親身練</h3><p>25 套引導，覆蓋全書技術，連呼吸節拍同計時。</p></div>
+      <div class="card entry" id="eSelf"><div class="ico">我</div><h3>自我催眠</h3><p>4 段粵語引導：入門、安睡、自信、減壓，每段配步驟。</p></div>
+      <div class="card entry" id="eMusic"><div class="ico">音</div><h3>催眠音樂</h3><p>4 首 10 分鐘循環音樂，固定音量陪你放鬆。</p></div>
       <div class="card entry" id="eSearch"><div class="ico">尋</div><h3>幫你喺書入面搵</h3><p>講個關鍵字，我即刻搵出相關段落讀畀你聽。</p></div>
-      <div class="card entry" id="eBookmark"><div class="ico">記</div><h3>我替你記低</h3><p>你鍾意嘅段落同體會，我幫你收好喺呢度。</p></div>
+      <div class="card entry" id="eBookmark"><div class="ico">記</div><h3>我替你記低</h3><p>你鍾意嘅段落同體會，我幫你收好。</p></div>
     </div>
     <div class="card">
       <div class="row"><div><div style="font-size:14px;color:var(--gold2)">我陪你行到咗邊</div><div style="font-size:12px;color:var(--muted)">已讀完 ${done} / ${d.chapters.length} 章</div></div><b style="color:var(--green);font-size:22px">${pct}%</b></div>
@@ -225,6 +231,8 @@ function renderHome(m) {
   $('#resumeBtn').onclick = () => playChapter(last.id, 0);
   $('#eCourse').onclick = () => { S.tab = 'courses'; render(); };
   $('#ePractice').onclick = () => { S.tab = 'practice'; render(); };
+  $('#eSelf').onclick = () => { S.selfId = S.selfs[0]?.id || null; S.tab = 'selfhyp'; render(); };
+  $('#eMusic').onclick = () => { S.tab = 'music'; render(); };
   $('#eSearch').onclick = () => { S.tab = 'search'; render(); };
   $('#eBookmark').onclick = () => { S.tab = 'bookmarks'; render(); };
 }
@@ -255,6 +263,7 @@ function renderCourses(m) {
 function renderReader(m = $('#main')) {
   const c = curChapter(); if (!c) return renderCourses(m);
   const isBM = S.bookmarks.some(b => b.chapter === c.id);
+  const card = curCard();
   m.innerHTML = `
     <div class="reader-head">
       <button class="btn btn-ghost btn-sm" id="backBtn">← 返去目錄</button>
@@ -266,6 +275,15 @@ function renderReader(m = $('#main')) {
       </div>
     </div>
     <h2 style="margin:0 0 12px;color:var(--gold2)">${String(c.id+1).padStart(2,'0')} · ${esc(c.title)}</h2>
+    ${card ? `<div class="card techcard" id="techCard">
+      <button class="row tc-head" id="tcToggle" style="width:100%;text-align:left"><div style="flex:1"><div style="font-size:11px;color:var(--green)">本章技術卡</div><div style="font-size:15px;font-weight:700;color:var(--gold2)">${esc(card.principle)}</div></div><span style="color:var(--gold2);flex:none;margin-left:8px">${S.cardOpen?'收起':'展開'}</span></button>
+      ${S.cardOpen ? `<div class="tc-body">
+        <div class="tc-label">步驟</div><ol class="steps">${card.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+        <div class="tc-label">示範句子</div>${card.scripts.map(s=>`<div class="script">「${esc(s)}」</div>`).join('')}
+        <div class="tc-label">練習</div><div class="tc-p">${esc(card.exercise)}</div>
+        <div class="tc-label">要小心</div><ul class="steps">${card.pitfalls.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
+      </div>` : ''}
+    </div>` : ''}
     <div class="card reader-body" id="readerBody">
       ${c.segments.map((s,i) => `<div class="seg ${i===S.activeSeg?'active':''}" data-seg="${i}">${esc(s.text)}</div>`).join('')}
     </div>
@@ -281,6 +299,7 @@ function renderReader(m = $('#main')) {
       <button class="btn btn-ghost btn-sm" id="saveNote" style="margin-top:8px">替我存好</button>
     </div>`;
   $('#backBtn').onclick = () => { S.tab = 'courses'; render(); };
+  $('#tcToggle').onclick = () => { S.cardOpen = !S.cardOpen; renderReader(m); };
   $('#fsDown').onclick = () => { S.fs = Math.max(14, S.fs - 1); document.documentElement.style.setProperty('--fs', S.fs+'px'); LSset('hyp_fs', S.fs); };
   $('#fsUp').onclick = () => { S.fs = Math.min(24, S.fs + 1); document.documentElement.style.setProperty('--fs', S.fs+'px'); LSset('hyp_fs', S.fs); };
   $('#bmBtn').onclick = () => {
@@ -296,11 +315,13 @@ function renderReader(m = $('#main')) {
 }
 
 function renderPractice(m) {
-  const cur = PRACTICES.find(p => p.id === S.practiceSel) || PRACTICES[0];
-  const ch = S.data.chapters[cur.chapter];
+  const list = S.practices;
+  const cur = list.find(p => p.id === S.practiceSel) || list[0];
+  if (!cur) { m.innerHTML = '<div class="card">讀唔到引導資料</div>'; return; }
+  const ch = S.data.chapters[cur.chapter] || S.data.chapters[0];
   m.innerHTML = `
-    <div class="section-title"><h2>我帶你親身練</h2><small>8 套我整理出嚟嘅引導</small></div>
-    <div class="chips">${PRACTICES.map(p => `<button class="chip ${p.id===cur.id?'active':''}" data-p="${p.id}">${esc(p.title)}</button>`).join('')}</div>
+    <div class="section-title"><h2>我帶你親身練</h2><small>${list.length} 套引導 · 覆蓋全書技術</small></div>
+    <div class="chips">${list.map(p => `<button class="chip ${p.id===cur.id?'active':''}" data-p="${p.id}">${esc(p.title)}</button>`).join('')}</div>
     <div class="card practice-card">
       <h3>${esc(cur.title)}</h3><p class="desc">${esc(cur.desc)}</p>
       <ol class="steps">${cur.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
@@ -326,14 +347,14 @@ function renderPractice(m) {
         <button class="btn btn-ghost btn-sm" id="savePNote" style="margin-top:8px">替我存好</button>
       </div>
     </div>
-    <div class="note">跟住我嘅節拍，慢慢放鬆，享受呢一段屬於你自己嘅時間。</div>`;
+    <div class="row" style="margin-top:16px"><button class="btn btn-ghost btn-sm" id="toSelf">我帶你去自我催眠 →</button></div>`;
   m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { stopPractice(); S.practiceSel = b.dataset.p; renderPractice(m); });
   $('#listenBtn').onclick = () => playChapter(cur.chapter, 0);
   $('#timerBtn').onclick = () => {
     if (!S.timerRun && S.timerSec === 0) S.timerSec = cur.dur;
     S.timerRun = !S.timerRun;
     $('#timerBtn').textContent = S.timerRun ? '我停一停' : '陪我開始';
-    if (S.timerRun) tickTimer(cur.dur);
+    if (S.timerRun) tickTimer();
   };
   $('#resetBtn').onclick = () => { stopPractice(); renderPractice(m); };
   $('#breathBtn').onclick = () => {
@@ -342,6 +363,7 @@ function renderPractice(m) {
     if (S.breathOn) tickBreath(cur.breath); else $('#breathOrb').textContent = '呼吸';
   };
   $('#savePNote').onclick = () => { S.notes['p_'+cur.id] = $('#pNote').value; LSset('hyp_notes', JSON.stringify(S.notes)); $('#savePNote').textContent = '存好啦'; setTimeout(()=>$('#savePNote').textContent='替我存好',1200); };
+  $('#toSelf').onclick = () => { S.selfId = S.selfs[0]?.id || null; S.tab = 'selfhyp'; render(); };
 }
 function tickTimer() {
   if (!S.timerRun) return;
@@ -361,6 +383,60 @@ function tickBreath(pat) {
   setTimeout(() => tickBreath(pat), sec * 1000);
 }
 function stopPractice() { S.timerRun = false; S.breathOn = false; S.timerSec = 0; }
+
+function renderSelf() {
+  const m = $('#main');
+  const cur = S.selfs.find(s => s.id === S.selfId) || S.selfs[0];
+  if (!cur) { m.innerHTML = '<div class="card">讀唔到自我催眠資料</div>'; return; }
+  m.innerHTML = `
+    <div class="section-title"><h2>自我催眠</h2><small>${S.selfs.length} 段粵語引導 · 一步一步跟住做</small></div>
+    <div class="chips">${S.selfs.map(s => `<button class="chip ${s.id===cur.id?'active':''}" data-s="${s.id}">${esc(s.title)}</button>`).join('')}</div>
+    <div class="card practice-card">
+      <div style="font-size:11px;color:var(--green)">${esc(cur.subtitle)}</div>
+      <h3>${esc(cur.title)}</h3>
+      <ol class="steps">${cur.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      <div class="row">
+        <button class="btn btn-gold" id="selfPlay">${S.selfId===cur.id && !A.paused ? '❚❚ 我停一停' : '▶ 我讀畀你聽（' + fmt(cur.duration) + '）'}</button>
+        <button class="btn btn-ghost btn-sm" id="selfBack">← 返去實踐引導</button>
+      </div>
+      <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--gold2);font-size:13px">睇埋完整引導文字</summary><p style="font-size:13px;line-height:1.9;color:var(--text);margin:10px 0 0">${esc(cur.script)}</p></details>
+    </div>
+    <div class="note">提示：自我催眠係練習同放鬆，唔取代專業治療。如你有任何身體或情緒不適，請先諮詢專業人士。</div>`;
+  m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.selfId = b.dataset.s; renderSelf(); });
+  $('#selfPlay').onclick = () => { if (S.selfId===cur.id && !A.paused) pauseAudio(); else playSelf(cur.id); };
+  $('#selfBack').onclick = () => { S.tab = 'practice'; S.selfId = null; render(); };
+}
+
+function renderMusic(m) {
+  const cur = S.music.find(x => x.id === S.musicId) || S.music[0];
+  if (!cur) { m.innerHTML = '<div class="card">讀唔到音樂資料</div>'; return; }
+  m.innerHTML = `
+    <div class="section-title"><h2>催眠音樂</h2><small>4 首 · 每首 10 分鐘循環 · 固定音量</small></div>
+    <div class="card music-now">
+      <div style="font-size:11px;color:var(--green)">${S.musicOn ? '我正在播' : '撳一下即刻播'}</div>
+      <h3>${esc(cur.title)}</h3>
+      <p>${esc(cur.subtitle)}</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn btn-gold" id="musicToggle">${S.musicOn ? '❚❚ 停一停' : '▶ 播放音樂'}</button>
+        <input type="range" id="musicVol" min="0" max="100" value="72" style="flex:1;min-width:120px;accent-color:var(--gold)">
+      </div>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      ${S.music.map(t => `<div class="card entry ${t.id===cur.id?'music-active':''}" data-m="${t.id}">
+        <div class="ico">音</div><h3>${esc(t.title)}</h3><p>${esc(t.subtitle)} · ${fmt(t.dur)}</p></div>`).join('')}
+    </div>
+    <div class="note">音樂音量固定 0.72，唔會因為播語音而自動變細；你想靜就可以撳「停一停」。</div>`;
+  m.querySelectorAll('[data-m]').forEach(el => el.onclick = () => { S.musicId = el.dataset.m; LSset('hyp_music', S.musicId); if (S.musicOn) startMusic(); renderMusic(m); });
+  $('#musicToggle').onclick = () => { if (S.musicOn) stopMusic(); else startMusic(); renderMusic(m); };
+  $('#musicVol').oninput = e => { BGM.volume = (+e.target.value) / 100; };
+}
+function startMusic() {
+  const t = S.music.find(x => x.id === S.musicId); if (!t) return;
+  BGM.src = t.file; BGM.volume = 0.72; BGM.loop = true;
+  BGM.play().catch(e => console.warn('音樂播唔到', e));
+  S.musicOn = true;
+}
+function stopMusic() { BGM.pause(); S.musicOn = false; }
 
 function renderSearch(m) {
   const q = S.searchQ.trim();

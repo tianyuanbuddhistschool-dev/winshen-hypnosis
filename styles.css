@@ -214,3 +214,24 @@ textarea{width:100%;min-height:68px;resize:vertical}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;border:1px solid rgba(127,216,160,.5);color:var(--green);margin-left:6px;background:rgba(127,216,160,.1)}
 @media(max-width:600px){.hero h1{font-size:25px}.stats{gap:7px}.stat b{font-size:19px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 技術卡 */
+.techcard{padding:14px 16px;margin-bottom:14px}
+.tc-head{cursor:pointer;background:none;border:none}
+.tc-label{font-size:11px;letter-spacing:.16em;color:var(--green);margin:12px 0 4px}
+.tc-body .steps{margin:0 0 6px}
+.script{font-size:13.5px;line-height:1.9;color:var(--gold-hi);background:linear-gradient(90deg,rgba(212,175,55,.12),rgba(212,175,55,.02));border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:7px 10px;margin-bottom:6px}
+.tc-p{font-size:13px;line-height:1.85;color:var(--text)}
+/* 音樂 */
+.music-now h3{margin:4px 0 2px;font-size:21px;font-weight:800;background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(212,175,55,.35))}
+.music-now p{margin:0;font-size:13px;color:var(--muted)}
+.music-active{border-color:var(--gold-hi)!important;box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 28px rgba(212,175,55,.35)!important;transform:translateY(-2px)}
+
+@media(max-width:560px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .entry p{font-size:11px}
+  .entry h3{font-size:15px}
+  .chips{flex-wrap:nowrap}
+  #app{overflow-x:hidden}
+  .hero,.card{max-width:100%}
+}
