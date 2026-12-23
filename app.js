@@ -24,7 +24,7 @@ const S = {
   theme: LS('hyp_theme') || 'dark', fs: +(LS('hyp_fs') || 17),
   rate: +(LS('hyp_rate') || 1), bookmarks: JSON.parse(LS('hyp_bm') || '[]'),
   progress: JSON.parse(LS('hyp_prog') || '{}'), notes: JSON.parse(LS('hyp_notes') || '{}'),
-  searchQ: '', activeSeg: -1, preloaded: +(LS('hyp_preloaded') || 0),
+  searchQ: '', activeSeg: -1, preloaded: +(LS('hyp_preloaded') || 0), preloadTotal: 0, _preloading: false,
   practiceSel: null, timerSec: 0, timerRun: false, breathOn: false, breathPhase: 0,
   musicId: LS('hyp_music') || 'deep', musicOn: false, cardOpen: false,
 };
@@ -46,6 +46,7 @@ function boot() {
     fetch('music.json').then(r => r.json()).catch(() => []),
   ]).then(([d, cards, prac, selfs, music]) => {
     S.data = d; S.cards = cards; S.practices = prac; S.selfs = selfs; S.music = music;
+    S.preloadTotal = allAudioList().length;
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     render();
     startPreload();
@@ -68,7 +69,10 @@ function bindGlobal() {
   A.addEventListener('ended', () => { const c = curChapter(); if (c && c.id + 1 < S.data.chapters.length) playChapter(c.id + 1, 0); else { pauseAudio(); if (S.guideId && S.tab === 'practice') renderPractice(); else if (S.selfId && S.tab === 'selfhyp') renderSelf(); } });
   A.addEventListener('loadedmetadata', () => { $('#player').classList.remove('hidden'); updatePlayerMeta(); });
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && !A.paused && navigator.mediaSession) navigator.mediaSession.playbackState = 'playing';
+    if (!navigator.mediaSession) return;
+    if (!A.paused || (S.musicOn && !BGM.paused)) {
+      try { navigator.mediaSession.playbackState = 'playing'; } catch {}
+    }
   });
   _initBackgroundPlayGuard();
 }
@@ -78,7 +82,7 @@ function _initBackgroundPlayGuard() {
   navigator.mediaSession.setActionHandler('pause', () => pauseAudio());
   navigator.mediaSession.setActionHandler('previoustrack', () => jumpSegment(-1));
   navigator.mediaSession.setActionHandler('nexttrack', () => jumpSegment(1));
-  navigator.mediaSession.setActionHandler('stop', () => stopAudio());
+  navigator.mediaSession.setActionHandler('stop', () => { stopAudio(); if (S.musicOn) stopMusic(); });
 }
 function _ensureMediaSession(title) {
   if (!('mediaSession' in navigator)) return;
@@ -88,7 +92,8 @@ function _ensureMediaSession(title) {
       artist: '我（大衛）用粵語讀畀你聽',
       album: 'Win 神・催眠術',
       artwork: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
-                { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
+                { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+                { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }],
     });
     navigator.mediaSession.playbackState = 'playing';
   } catch {}
@@ -174,6 +179,7 @@ function onTime() {
   if (S.selfId || S.guideId) {
     $('#seek').value = A.duration ? Math.round(A.currentTime / A.duration * 1000) : 0;
     updatePlayerMeta();
+    if (navigator.mediaSession && navigator.mediaSession.setPositionState && A.duration && isFinite(A.duration)) { try { navigator.mediaSession.setPositionState({ duration: A.duration, playbackRate: A.playbackRate || 1, position: Math.min(A.currentTime, A.duration) }); } catch {} }
     return;
   }
   const c = curChapter(); if (!c || !c.segments.length) return;
@@ -188,6 +194,7 @@ function onTime() {
   }
   $('#seek').value = A.duration ? Math.round(t / A.duration * 1000) : 0;
   updatePlayerMeta();
+  if (navigator.mediaSession && navigator.mediaSession.setPositionState && A.duration && isFinite(A.duration)) { try { navigator.mediaSession.setPositionState({ duration: A.duration, playbackRate: A.playbackRate || 1, position: Math.min(t, A.duration) }); } catch {} }
   if (Math.floor(t) % 5 === 0) saveProgress();
 }
 
@@ -480,6 +487,15 @@ function startMusic() {
   let t = S.music.find(x => x.id === S.musicId);
   if (!t) { t = S.music[0]; if (!t) return; S.musicId = t.id; }
   BGM.src = t.file; BGM.volume = 0.72; BGM.loop = true;
+  if ('mediaSession' in navigator && A.paused) {
+    try {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: t.title, artist: 'Win 神・催眠術・場景音樂', album: 'Win 神・催眠術',
+        artwork: [{ src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }],
+      });
+      navigator.mediaSession.playbackState = 'playing';
+    } catch {}
+  }
   BGM.play().catch(e => console.warn('音樂播唔到', e));
   S.musicOn = true;
 }
@@ -509,7 +525,7 @@ function renderBookmarks(m) {
 }
 
 function renderSettings(m) {
-  const cached = S.preloaded;
+  const cached = S.preloaded, total = S.preloadTotal || allAudioList().length;
   m.innerHTML = `
     <div class="section-title"><h2>系統設定</h2></div>
     <div class="card">
@@ -521,11 +537,11 @@ function renderSettings(m) {
         <div><button class="btn btn-ghost btn-sm" id="fsS">字細</button> <button class="btn btn-ghost btn-sm" id="fsL">字大</button></div></div>
     </div>
     <div class="card" style="margin-top:12px">
-      <div style="font-weight:700;color:var(--gold2)">離線預載我嘅播音</div>
-      <p style="font-size:12px;color:var(--muted)">一入嚟我就會自動將全書 ${S.data.chapters.length} 章粵語播音收好喺離線快取；裝成應用程式後熄屏都繼續讀畀你聽。</p>
-      <div class="progress-track"><i style="width:${Math.round(cached/S.data.chapters.length*100)}%"></i></div>
-      <div style="font-size:12px;color:var(--green);margin:6px 0 10px">已收好 ${cached} / ${S.data.chapters.length} 章${cached>=S.data.chapters.length?'（全部就緒）':''}</div>
-      <button class="btn btn-gold btn-sm" id="preloadBtn">即刻預載全部播音</button>
+      <div style="font-weight:700;color:var(--gold2)">離線預載我嘅播音（全部音檔）</div>
+      <p style="font-size:12px;color:var(--muted)">第一次開 App，我會自動將全部 <b>${total}</b> 個音檔——36 章書本播音、25 套引導、4 段自我催眠、11 首催眠音樂——收好喺手機離線快取（約 190MB，建議連 Wi-Fi）。之後飛航模式都聽到；裝成應用程式後，手機熄屏都繼續播。</p>
+      <div class="progress-track"><i style="width:${Math.round(cached / Math.max(total,1) * 100)}%"></i></div>
+      <div id="preloadTxt" style="font-size:12px;color:var(--green);margin:6px 0 10px">已收好 ${cached} / ${total} 個音檔${cached>=total?'（全部就緒，可以飛航模式聽）':''}</div>
+      <button class="btn btn-gold btn-sm" id="preloadBtn">即刻預載全部音檔</button>
     </div>
     <div class="card" style="margin-top:12px">
       <div style="font-weight:700;color:var(--gold2)">我嘅聲線</div>
@@ -541,21 +557,57 @@ function renderSettings(m) {
   $('#clearProg').onclick = () => { if (confirm('確定重設閱讀進度？書籤同筆記會保留。')) { S.progress = {}; LSset('hyp_prog','{}'); alert('進度已重設'); } };
 }
 
+function allAudioList() {
+  const urls = [];
+  if (S.data) for (const c of S.data.chapters) if (c.audio) urls.push(c.audio);
+  for (const p of S.practices) if (p.audio) urls.push(p.audio);
+  for (const x of S.selfs) urls.push('audio/self_' + x.id + '.mp3');
+  for (const m of S.music) if (m.file) urls.push(m.file);
+  return [...new Set(urls)];
+}
+async function ensureSWReady() {
+  if (!('serviceWorker' in navigator)) return false;
+  try {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise(res => {
+        const done = () => res();
+        navigator.serviceWorker.addEventListener('controllerchange', done, { once: true });
+        setTimeout(done, 2500);
+      });
+    }
+    return !!navigator.serviceWorker.controller;
+  } catch { return false; }
+}
 async function startPreload(force = false) {
-  if (!S.data || (!force && S.preloaded >= S.data.chapters.length)) return;
-  const list = S.data.chapters;
-  let i = 0, done = S.preloaded;
+  if (S._preloading) return;
+  const list = allAudioList(); if (!list.length) return;
+  S.preloadTotal = list.length;
+  S._preloading = true;
+  const abs = u => new URL(u, location.href).href;
+  const refresh = () => {
+    S.preloaded = done; LSset('hyp_preloaded', done);
+    const el = document.querySelector('#main .progress-track i'); if (el) el.style.width = Math.round(done / list.length * 100) + '%';
+    const tx = document.querySelector('#preloadTxt'); if (tx) tx.textContent = '已收好 ' + done + ' / ' + list.length + ' 個音檔' + (done >= list.length ? '（全部就緒，可以飛航模式聽）' : '…');
+  };
+  let done = 0, i = 0;
+  try { await ensureSWReady(); } catch {}
+  try { for (const u of list) { if (await caches.match(abs(u))) done++; } } catch {}
+  refresh();
+  if (done >= list.length && !force) { S._preloading = false; return; }
   const worker = async () => {
     while (i < list.length) {
-      const c = list[i++];
+      const u = list[i++];
       try {
-        const r = await fetch(c.audio);
-        if (r.ok) { await r.blob(); done++; S.preloaded = Math.max(S.preloaded, done); LSset('hyp_preloaded', S.preloaded); }
+        const hit = await caches.match(abs(u));
+        if (hit) continue;
+        const r = await fetch(u);
+        if (r.ok) { await r.blob(); done++; refresh(); }
       } catch {}
-      if (S.tab === 'settings') { const el = document.querySelector('#main .progress-track i'); if (el) el.style.width = Math.round(S.preloaded/list.length*100)+'%'; }
     }
   };
   await Promise.all(Array.from({ length: 6 }, worker));
+  refresh(); S._preloading = false;
 }
 
 boot();
