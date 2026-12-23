@@ -253,6 +253,7 @@ function renderHome(m) {
       <div class="card entry" id="eMusic"><div class="ico">音</div><h3>催眠音樂</h3><p>12 首場景配樂：深層催眠、薩滿鼓、禪修、安睡雨聲、落地覺察、高頻療癒。</p></div>
       <div class="card entry" id="eSearch"><div class="ico">尋</div><h3>幫你喺書入面搵</h3><p>講個關鍵字，我即刻搵出相關段落讀畀你聽。</p></div>
       <div class="card entry" id="eBookmark"><div class="ico">記</div><h3>我替你記低</h3><p>你鍾意嘅段落同體會，我幫你收好。</p></div>
+      <a class="card entry" id="eManual" href="manual/" style="text-decoration:none;color:inherit"><div class="ico">冊</div><h3>手冊</h3><p>黑金手冊版：36 章全文、側欄目錄、字數時長同逐章播音。</p></a>
     </div>
     <div class="card">
       <div class="row"><div><div style="font-size:14px;color:var(--gold2)">我陪你行到咗邊</div><div style="font-size:12px;color:var(--muted)">已讀完 ${done} / ${d.chapters.length} 章</div></div><b style="color:var(--green);font-size:22px">${pct}%</b></div>
