@@ -31,6 +31,8 @@ const S = {
 
 const A = $('#audio');
 const BGM = $('#bgm');
+const BREATH = $('#breathAudio');
+let breathRaf = 0;
 
 function boot() {
   document.documentElement.dataset.theme = S.theme;
@@ -110,6 +112,7 @@ function saveProgress() {
 }
 function playChapter(id, segIdx = 0) {
   const c = S.data.chapters.find(x => x.id === id); if (!c) return;
+  if (S.breathOn) stopBreath();
   S.chapterId = id; S.selfId = null; S.guideId = null; S.activeSeg = segIdx; S.cardOpen = false;
   A.src = c.audio; A.playbackRate = S.rate;
   const seg = c.segments[segIdx] || c.segments[0];
@@ -122,6 +125,7 @@ function playChapter(id, segIdx = 0) {
 }
 function playSelf(id) {
   const s = S.selfs.find(x => x.id === id); if (!s) return;
+  if (S.breathOn) stopBreath();
   S.selfId = id; S.chapterId = null; S.guideId = null; S.activeSeg = -1;
   A.src = 'audio/self_' + s.id + '.mp3'; A.playbackRate = S.rate;
   $('#player').classList.remove('hidden');
@@ -131,6 +135,7 @@ function playSelf(id) {
 }
 function playGuide(id) {
   const g = S.practices.find(x => x.id === id); if (!g || !g.audio) return;
+  if (S.breathOn) stopBreath();
   S.guideId = id; S.selfId = null; S.chapterId = null; S.activeSeg = -1;
   A.src = g.audio; A.playbackRate = S.rate;
   $('#player').classList.remove('hidden');
@@ -199,6 +204,7 @@ function onTime() {
 }
 
 function render() {
+  if (S.tab !== 'practice' && S.breathOn) stopBreath();
   document.querySelectorAll('#bottomNav button').forEach(b => b.classList.toggle('active', b.dataset.tab === (S.tab === 'reader' ? 'courses' : S.tab === 'selfhyp' ? 'practice' : S.tab)));
   const m = $('#main');
   if (S.tab === 'reader' && S.chapterId != null) return renderReader(m);
@@ -353,11 +359,11 @@ function renderPractice(m = $('#main')) {
       <div class="breath-wrap">
         <div class="breath-orb" id="breathOrb">${S.breathOn?'呼吸':'吸氣'}</div>
         <div style="flex:1">
-          <div style="font-size:11px;color:var(--green)">我陪你跟呢個節拍：吸 ${cur.breath[0]} · 停 ${cur.breath[1]} · 呼 ${cur.breath[2]} 秒</div>
+          <div style="font-size:11px;color:var(--green)">我陪你跟呢個節拍：吸 ${cur.breath[0]} · 停 ${cur.breath[1]} · 呼 ${cur.breath[2]} 秒（我會用柔和聲音講：吸氣／屏息／呼氣）</div>
           <div class="timer" id="timerTxt">${fmt(S.timerSec)}</div>
           <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
             <button class="btn btn-gold btn-sm" id="timerBtn">${S.timerRun?'我停一停':'陪我開始'}</button>
-            <button class="btn btn-ghost btn-sm" id="breathBtn">${S.breathOn?'停呼吸':'開呼吸節拍'}</button>
+            <button class="btn btn-ghost btn-sm" id="breathBtn">${S.breathOn?'停呼吸節拍':'開呼吸節拍（語音）'}</button>
             <button class="btn btn-ghost btn-sm" id="resetBtn">重新開始</button>
           </div>
         </div>
@@ -386,11 +392,7 @@ function renderPractice(m = $('#main')) {
     if (S.timerRun) tickTimer();
   };
   $('#resetBtn').onclick = () => { stopPractice(); renderPractice(m); };
-  $('#breathBtn').onclick = () => {
-    S.breathOn = !S.breathOn; S.breathPhase = 0;
-    $('#breathBtn').textContent = S.breathOn ? '停呼吸' : '開呼吸節拍';
-    if (S.breathOn) tickBreath(cur.breath); else $('#breathOrb').textContent = '呼吸';
-  };
+  $('#breathBtn').onclick = () => toggleBreath(cur.breath);
   $('#savePNote').onclick = () => { S.notes['p_'+cur.id] = $('#pNote').value; LSset('hyp_notes', JSON.stringify(S.notes)); $('#savePNote').textContent = '存好啦'; setTimeout(()=>$('#savePNote').textContent='替我存好',1200); };
   $('#toSelf').onclick = () => { S.selfId = S.selfs[0]?.id || null; S.tab = 'selfhyp'; render(); };
 }
@@ -401,17 +403,42 @@ function tickTimer() {
   if (S.timerSec > 0) { S.timerSec--; setTimeout(() => tickTimer(), 1000); }
   else { S.timerRun = false; const b = $('#timerBtn'); if (b) b.textContent = '練完啦 · 再嚟一次'; }
 }
+function breathKey(pat) { return pat.join(''); }
+function stopBreath() {
+  S.breathOn = false;
+  if (breathRaf) { cancelAnimationFrame(breathRaf); breathRaf = 0; }
+  try { BREATH.pause(); BREATH.currentTime = 0; } catch {}
+  const b = $('#breathBtn'); if (b) b.textContent = '開呼吸節拍（語音）';
+  const orb = $('#breathOrb'); if (orb) { orb.textContent = '吸氣'; orb.style.transform = 'scale(1)'; }
+}
+function toggleBreath(pat) {
+  if (S.breathOn) { stopBreath(); return; }
+  if (!A.paused) pauseAudio();          // 同一時間只出一把聲
+  S.breathOn = true; S.breathPhase = 0;
+  S.breathStart = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  BREATH.pause();
+  BREATH.src = 'audio/breath_' + breathKey(pat) + '.mp3';
+  BREATH.currentTime = 0; BREATH.loop = true;
+  BREATH.play().catch(e => console.warn('呼吸語音播唔到', e));
+  const b = $('#breathBtn'); if (b) b.textContent = '停呼吸節拍';
+  tickBreath(pat);
+}
 function tickBreath(pat) {
   if (!S.breathOn) return;
   const orb = $('#breathOrb'); if (!orb) return;
-  const names = ['吸氣','屏息','呼氣'];
-  const label = names[S.breathPhase % 3], sec = pat[S.breathPhase % 3];
-  orb.textContent = label + ' ' + sec;
-  orb.style.transform = (S.breathPhase % 3 === 0) ? 'scale(1.22)' : (S.breathPhase % 3 === 2 ? 'scale(.86)' : 'scale(1.05)');
-  S.breathPhase++;
-  setTimeout(() => tickBreath(pat), sec * 1000);
+  const names = ['吸氣', '屏息', '呼氣'];
+  const total = pat[0] + pat[1] + pat[2];
+  const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  let t = ((now - (S.breathStart || now)) / 1000) % total;
+  let i = 0; if (t >= pat[0] + pat[1]) i = 2; else if (t >= pat[0]) i = 1;
+  const end = i === 0 ? pat[0] : (i === 1 ? pat[0] + pat[1] : total);
+  const left = Math.max(1, Math.ceil(end - t));
+  orb.textContent = names[i] + ' ' + left;
+  orb.style.transform = i === 0 ? 'scale(1.22)' : (i === 2 ? 'scale(.86)' : 'scale(1.05)');
+  S.breathPhase = i;
+  breathRaf = requestAnimationFrame(() => tickBreath(pat));
 }
-function stopPractice() { S.timerRun = false; S.breathOn = false; S.timerSec = 0; }
+function stopPractice() { S.timerRun = false; S.timerSec = 0; stopBreath(); }
 
 function renderSelf() {
   const m = $('#main');
@@ -538,7 +565,7 @@ function renderSettings(m) {
     </div>
     <div class="card" style="margin-top:12px">
       <div style="font-weight:700;color:var(--gold2)">離線預載我嘅播音（全部音檔）</div>
-      <p style="font-size:12px;color:var(--muted)">第一次開 App，我會自動將全部 <b>${total}</b> 個音檔——36 章書本播音、25 套引導、4 段自我催眠、11 首催眠音樂——收好喺手機離線快取（約 190MB，建議連 Wi-Fi）。之後飛航模式都聽到；裝成應用程式後，手機熄屏都繼續播。</p>
+      <p style="font-size:12px;color:var(--muted)">第一次開 App，我會自動將全部 <b>${total}</b> 個音檔——36 章書本播音、25 套引導、4 段自我催眠、3 條呼吸語音、11 首催眠音樂——收好喺手機離線快取（約 190MB，建議連 Wi-Fi）。之後飛航模式都聽到；裝成應用程式後，手機熄屏都繼續播。</p>
       <div class="progress-track"><i style="width:${Math.round(cached / Math.max(total,1) * 100)}%"></i></div>
       <div id="preloadTxt" style="font-size:12px;color:var(--green);margin:6px 0 10px">已收好 ${cached} / ${total} 個音檔${cached>=total?'（全部就緒，可以飛航模式聽）':''}</div>
       <button class="btn btn-gold btn-sm" id="preloadBtn">即刻預載全部音檔</button>
@@ -563,6 +590,7 @@ function allAudioList() {
   for (const p of S.practices) if (p.audio) urls.push(p.audio);
   for (const x of S.selfs) urls.push('audio/self_' + x.id + '.mp3');
   for (const m of S.music) if (m.file) urls.push(m.file);
+  for (const b of ['audio/breath_446.mp3', 'audio/breath_478.mp3', 'audio/breath_468.mp3']) urls.push(b);
   return [...new Set(urls)];
 }
 async function ensureSWReady() {
