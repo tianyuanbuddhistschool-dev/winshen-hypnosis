@@ -352,11 +352,12 @@ function renderPractice(m = $('#main')) {
   if (!cur) { m.innerHTML = '<div class="card">讀唔到引導資料</div>'; return; }
   const ch = S.data.chapters[cur.chapter] || S.data.chapters[0];
   m.innerHTML = `
-    <div class="section-title"><h2>我帶你親身練</h2><small>${list.length} 套引導 · 覆蓋全書技術</small></div>
+    <div class="section-title"><h2>我帶你親身練</h2><small>${list.length} 套引導 · 跟足原書 · 每套約三至五分鐘</small></div>
     <div class="chips">${list.map(p => `<button class="chip ${p.id===cur.id?'active':''}" data-p="${p.id}">${esc(p.title)}</button>`).join('')}</div>
     <div class="card practice-card">
       <h3>${esc(cur.title)}</h3><p class="desc">${esc(cur.desc)}</p>
       <ol class="steps">${cur.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
+      ${cur.script ? `<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--gold2);font-size:13px">睇埋完整引導文字（跟住書中節奏，停頓位以……表示）</summary><p style="font-size:13px;line-height:1.9;color:var(--text);margin:10px 0 0;white-space:pre-line">${esc(cur.script)}</p></details>` : ''}
       <div class="breath-wrap">
         <div class="breath-orb" id="breathOrb">${S.breathOn?'呼吸':'吸氣'}</div>
         <div style="flex:1">
