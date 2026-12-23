@@ -20,13 +20,13 @@ const ICONS = {
 
 const S = {
   data: null, cards: [], practices: [], selfs: [], music: [],
-  tab: 'home', cat: '全部', chapterId: null, selfId: null,
+  tab: 'home', cat: '全部', chapterId: null, selfId: null, guideId: null,
   theme: LS('hyp_theme') || 'dark', fs: +(LS('hyp_fs') || 17),
   rate: +(LS('hyp_rate') || 1), bookmarks: JSON.parse(LS('hyp_bm') || '[]'),
   progress: JSON.parse(LS('hyp_prog') || '{}'), notes: JSON.parse(LS('hyp_notes') || '{}'),
   searchQ: '', activeSeg: -1, preloaded: +(LS('hyp_preloaded') || 0),
   practiceSel: null, timerSec: 0, timerRun: false, breathOn: false, breathPhase: 0,
-  musicId: LS('hyp_music') || 'm01', musicOn: false, cardOpen: false,
+  musicId: LS('hyp_music') || 'deep', musicOn: false, cardOpen: false,
 };
 
 const A = $('#audio');
@@ -54,7 +54,7 @@ function boot() {
 function syncThemeIcon() { $('#themeBtn').innerHTML = S.theme === 'dark' ? SUN : MOON; }
 
 function bindGlobal() {
-  document.querySelectorAll('#bottomNav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.chapterId = null; S.selfId = null; stopAudio(); render(); });
+  document.querySelectorAll('#bottomNav button').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; S.chapterId = null; S.selfId = null; S.guideId = null; stopAudio(); render(); });
   $('#brandBtn').onclick = () => { S.tab = 'home'; S.chapterId = null; render(); };
   $('#themeBtn').onclick = () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = S.theme; syncThemeIcon(); LSset('hyp_theme', S.theme); };
   $('#searchQuickBtn').onclick = () => { S.tab = 'search'; S.chapterId = null; render(); setTimeout(() => $('#searchInput')?.focus(), 60); };
@@ -65,7 +65,7 @@ function bindGlobal() {
   $('#rateBtn').onclick = () => { const list = [0.75, 1, 1.25, 1.5]; S.rate = list[(list.indexOf(S.rate) + 1) % list.length]; A.playbackRate = S.rate; updatePlayerMeta(); LSset('hyp_rate', S.rate); };
   $('#seek').oninput = e => { if (A.duration) A.currentTime = (+e.target.value / 1000) * A.duration; };
   A.addEventListener('timeupdate', onTime);
-  A.addEventListener('ended', () => { const c = curChapter(); if (c && c.id + 1 < S.data.chapters.length) playChapter(c.id + 1, 0); else pauseAudio(); });
+  A.addEventListener('ended', () => { const c = curChapter(); if (c && c.id + 1 < S.data.chapters.length) playChapter(c.id + 1, 0); else { pauseAudio(); if (S.guideId && S.tab === 'practice') renderPractice(); else if (S.selfId && S.tab === 'selfhyp') renderSelf(); } });
   A.addEventListener('loadedmetadata', () => { $('#player').classList.remove('hidden'); updatePlayerMeta(); });
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !A.paused && navigator.mediaSession) navigator.mediaSession.playbackState = 'playing';
@@ -96,6 +96,7 @@ function _ensureMediaSession(title) {
 
 function curChapter() { return S.chapterId != null ? S.data?.chapters.find(c => c.id === S.chapterId) || null : null; }
 function curSelf() { return S.selfId ? S.selfs.find(x => x.id === S.selfId) || null : null; }
+function curGuide() { return S.guideId ? S.practices.find(x => x.id === S.guideId) || null : null; }
 function curCard() { return curChapter() ? S.cards.find(c => c.id === S.chapterId) : null; }
 function saveProgress() {
   const c = curChapter(); if (!c) return;
@@ -104,7 +105,7 @@ function saveProgress() {
 }
 function playChapter(id, segIdx = 0) {
   const c = S.data.chapters.find(x => x.id === id); if (!c) return;
-  S.chapterId = id; S.selfId = null; S.activeSeg = segIdx; S.cardOpen = false;
+  S.chapterId = id; S.selfId = null; S.guideId = null; S.activeSeg = segIdx; S.cardOpen = false;
   A.src = c.audio; A.playbackRate = S.rate;
   const seg = c.segments[segIdx] || c.segments[0];
   A.currentTime = seg ? seg.start : 0;
@@ -116,17 +117,26 @@ function playChapter(id, segIdx = 0) {
 }
 function playSelf(id) {
   const s = S.selfs.find(x => x.id === id); if (!s) return;
-  S.selfId = id; S.chapterId = null; S.activeSeg = -1;
+  S.selfId = id; S.chapterId = null; S.guideId = null; S.activeSeg = -1;
   A.src = 'audio/self_' + s.id + '.mp3'; A.playbackRate = S.rate;
   $('#player').classList.remove('hidden');
   updatePlayerMeta();
   playAudio();
   renderSelf();
 }
+function playGuide(id) {
+  const g = S.practices.find(x => x.id === id); if (!g || !g.audio) return;
+  S.guideId = id; S.selfId = null; S.chapterId = null; S.activeSeg = -1;
+  A.src = g.audio; A.playbackRate = S.rate;
+  $('#player').classList.remove('hidden');
+  updatePlayerMeta();
+  playAudio();
+  if (S.tab === 'practice') renderPractice();
+}
 function playAudio() {
   if (!A.src) return;
-  const s = curSelf();
-  _ensureMediaSession(s ? s.title : undefined);
+  const s = curSelf(), g = curGuide();
+  _ensureMediaSession(s ? s.title : (g ? g.title : undefined));
   A.play().catch(e => console.warn('播唔到', e));
   $('#playBtn').textContent = '❚❚';
   if (navigator.mediaSession) navigator.mediaSession.playbackState = 'playing';
@@ -148,13 +158,20 @@ function updatePlayerMeta() {
     $('#playerTime').textContent = fmt(A.currentTime) + ' / ' + fmt(A.duration || s.duration);
     return;
   }
+  const g = curGuide();
+  if (g) {
+    $('#playerTitle').textContent = '我讀緊：' + g.title;
+    $('#rateBtn').textContent = (S.rate === 1 ? '1' : S.rate) + '倍';
+    $('#playerTime').textContent = fmt(A.currentTime) + ' / ' + fmt(A.duration || g.duration);
+    return;
+  }
   const c = curChapter(); if (!c) return;
   $('#playerTitle').textContent = '我讀緊：' + (c.id + 1) + '. ' + c.title;
   $('#rateBtn').textContent = (S.rate === 1 ? '1' : S.rate) + '倍';
   $('#playerTime').textContent = fmt(A.currentTime) + ' / ' + fmt(A.duration || c.duration);
 }
 function onTime() {
-  if (S.selfId) {
+  if (S.selfId || S.guideId) {
     $('#seek').value = A.duration ? Math.round(A.currentTime / A.duration * 1000) : 0;
     updatePlayerMeta();
     return;
@@ -199,7 +216,7 @@ function renderHome(m) {
       <div class="hero-emblem" aria-hidden="true"></div>
       <div class="hero-kicker">我親身讀完，親身帶你練</div>
       <h1>Win 神・催眠術</h1>
-      <p>我將全書 36 章、36 張技術卡、25 套親身引導、自我催眠同 4 首催眠音樂，一次過整理好陪住你。</p>
+      <p>我將全書 36 章、36 張技術卡、25 套親身引導（逐套讀畀你聽）、自我催眠同 11 首場景催眠音樂，一次過整理好陪住你。</p>
       <div class="stats">
         <div class="stat"><b>${d.chapters.length}</b><span>章節</span></div>
         <div class="stat"><b>${(d.totalChars/10000).toFixed(1)}萬</b><span>繁體字</span></div>
@@ -218,9 +235,9 @@ function renderHome(m) {
     <div class="section-title"><h2>你想我帶你去做乜？</h2><small>全本離線都聽到</small></div>
     <div class="grid">
       <div class="card entry" id="eCourse"><div class="ico">課</div><h3>陪你逐章讀</h3><p>36 章由基礎到實作，每章配一張技術卡，我逐段粵語讀畀你聽。</p></div>
-      <div class="card entry" id="ePractice"><div class="ico">行</div><h3>帶你親身練</h3><p>25 套引導，覆蓋全書技術，連呼吸節拍同計時。</p></div>
+      <div class="card entry" id="ePractice"><div class="ico">行</div><h3>帶你親身練</h3><p>25 套粵語引導，我逐套讀畀你聽，連呼吸節拍、計時同場景配樂。</p></div>
       <div class="card entry" id="eSelf"><div class="ico">我</div><h3>自我催眠</h3><p>4 段粵語引導：入門、安睡、自信、減壓，每段配步驟。</p></div>
-      <div class="card entry" id="eMusic"><div class="ico">音</div><h3>催眠音樂</h3><p>4 首 10 分鐘循環音樂，固定音量陪你放鬆。</p></div>
+      <div class="card entry" id="eMusic"><div class="ico">音</div><h3>催眠音樂</h3><p>11 首場景配樂：深層催眠、薩滿鼓、禪修、安睡雨聲、落地覺察。</p></div>
       <div class="card entry" id="eSearch"><div class="ico">尋</div><h3>幫你喺書入面搵</h3><p>講個關鍵字，我即刻搵出相關段落讀畀你聽。</p></div>
       <div class="card entry" id="eBookmark"><div class="ico">記</div><h3>我替你記低</h3><p>你鍾意嘅段落同體會，我幫你收好。</p></div>
     </div>
@@ -315,7 +332,7 @@ function renderReader(m = $('#main')) {
   $('#saveNote').onclick = () => { S.notes[c.id] = $('#chNote').value; LSset('hyp_notes', JSON.stringify(S.notes)); $('#saveNote').textContent = '存好啦'; setTimeout(()=>$('#saveNote').textContent='替我存好',1200); };
 }
 
-function renderPractice(m) {
+function renderPractice(m = $('#main')) {
   const list = S.practices;
   const cur = list.find(p => p.id === S.practiceSel) || list[0];
   if (!cur) { m.innerHTML = '<div class="card">讀唔到引導資料</div>'; return; }
@@ -338,10 +355,12 @@ function renderPractice(m) {
           </div>
         </div>
       </div>
-      <div class="row">
-        <button class="btn btn-ghost btn-sm" id="listenBtn">▶ 我先讀呢段書畀你聽：${esc(ch.title)}</button>
-        <span style="font-size:11px;color:var(--muted)">${fmt(ch.duration)}</span>
+      <div class="row" style="margin-top:12px">
+        <button class="btn btn-gold" id="guidePlay">${S.guideId===cur.id && !A.paused ? '❚❚ 我停一停' : '▶ 我讀呢套引導畀你聽（' + fmt(cur.duration || cur.dur) + '）'}</button>
+        <button class="btn btn-ghost btn-sm" id="listenBtn">讀呢章書：${esc(ch.title)}（${fmt(ch.duration)}）</button>
       </div>
+      <div class="note" style="margin-top:10px">我讀嘅時候，你隨時可以睜眼、隨時可以停。做完深呼吸一下，感受身體有咩唔同。</div>
+      ${musicCueHtml(cur.music)}
       <div style="margin-top:14px">
         <div style="font-size:13px;color:var(--gold2)">我替你記低今次嘅感受</div>
         <textarea id="pNote" placeholder="練完之後，身體有乜唔同？我幫你存低……">${esc(S.notes['p_'+cur.id]||'')}</textarea>
@@ -350,7 +369,9 @@ function renderPractice(m) {
     </div>
     <div class="row" style="margin-top:16px"><button class="btn btn-ghost btn-sm" id="toSelf">我帶你去自我催眠 →</button></div>`;
   m.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { stopPractice(); S.practiceSel = b.dataset.p; renderPractice(m); });
+  $('#guidePlay').onclick = () => { if (S.guideId===cur.id && !A.paused) { pauseAudio(); renderPractice(m); } else playGuide(cur.id); };
   $('#listenBtn').onclick = () => playChapter(cur.chapter, 0);
+  bindMusicCue(m, cur.music, () => renderPractice(m));
   $('#timerBtn').onclick = () => {
     if (!S.timerRun && S.timerSec === 0) S.timerSec = cur.dur;
     S.timerRun = !S.timerRun;
@@ -400,21 +421,43 @@ function renderSelf() {
         <button class="btn btn-gold" id="selfPlay">${S.selfId===cur.id && !A.paused ? '❚❚ 我停一停' : '▶ 我讀畀你聽（' + fmt(cur.duration) + '）'}</button>
         <button class="btn btn-ghost btn-sm" id="selfBack">← 返去實踐引導</button>
       </div>
+      ${musicCueHtml(cur.music)}
       <details style="margin-top:14px"><summary style="cursor:pointer;color:var(--gold2);font-size:13px">睇埋完整引導文字</summary><p style="font-size:13px;line-height:1.9;color:var(--text);margin:10px 0 0">${esc(cur.script)}</p></details>
     </div>
-    <div class="note">提示：自我催眠係練習同放鬆，唔取代專業治療。如你有任何身體或情緒不適，請先諮詢專業人士。</div>`;
+    <div class="note">提示：你隨時可以睜眼、隨時可以停。自我催眠係練習同放鬆，唔取代專業治療；如你有任何身體或情緒不適，請先諮詢專業人士。</div>`;
   m.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { S.selfId = b.dataset.s; renderSelf(); });
   $('#selfPlay').onclick = () => { if (S.selfId===cur.id && !A.paused) pauseAudio(); else playSelf(cur.id); };
   $('#selfBack').onclick = () => { S.tab = 'practice'; S.selfId = null; render(); };
+  bindMusicCue(m, cur.music, renderSelf);
+}
+
+function musicCueHtml(trackId) {
+  const mt = S.music.find(x => x.id === trackId);
+  if (!mt) return '';
+  const playing = S.musicOn && S.musicId === mt.id;
+  return `<div class="music-cue"><span>配樂建議：<b>${esc(mt.title)}</b>（${esc(mt.cat)}）</span><button class="btn btn-ghost btn-sm" id="cueMusicBtn">${playing ? '❚❚ 停配樂' : '▶ 配樂陪住'}</button></div>`;
+}
+function bindMusicCue(root, trackId, rerender) {
+  const mt = S.music.find(x => x.id === trackId);
+  const btn = root.querySelector('#cueMusicBtn');
+  if (!mt || !btn) return;
+  btn.onclick = () => {
+    if (S.musicOn && S.musicId === mt.id) stopMusic();
+    else { S.musicId = mt.id; LSset('hyp_music', S.musicId); startMusic(); }
+    rerender();
+  };
 }
 
 function renderMusic(m) {
   const cur = S.music.find(x => x.id === S.musicId) || S.music[0];
   if (!cur) { m.innerHTML = '<div class="card">讀唔到音樂資料</div>'; return; }
+  const cats = [...new Set(S.music.map(t => t.cat))];
+  const catNote = { '深層催眠':'低頻 drone，帶意識慢慢沉落去', '薩滿旅程':'鼓聲引路，向內探索', '禪修靜心':'空靈靜坐，覺察當下', '安睡助眠':'雨聲與催眠音景，陪住入睡', '落地覺察':'自然聲場，感官復位', '自我催眠':'極簡氛圍，建立自信與動力' };
   m.innerHTML = `
-    <div class="section-title"><h2>催眠音樂</h2><small>4 首 · 每首 10 分鐘循環 · 固定音量</small></div>
+    <div class="section-title"><h2>催眠音樂</h2><small>${S.music.length} 首 · 按場景分類 · 固定音量</small></div>
     <div class="card music-now">
       <div style="font-size:11px;color:var(--green)">${S.musicOn ? '我正在播' : '撳一下即刻播'}</div>
+      <div style="font-size:11px;color:var(--gold2);letter-spacing:.06em;margin-top:2px">${esc(cur.cat)} · ${esc(cur.scene || '')}</div>
       <h3>${esc(cur.title)}</h3>
       <p>${esc(cur.subtitle)}</p>
       <div class="row" style="margin-top:10px">
@@ -422,17 +465,20 @@ function renderMusic(m) {
         <input type="range" id="musicVol" min="0" max="100" value="72" style="flex:1;min-width:120px;accent-color:var(--gold)">
       </div>
     </div>
-    <div class="grid" style="margin-top:14px">
-      ${S.music.map(t => `<div class="card entry ${t.id===cur.id?'music-active':''}" data-m="${t.id}">
-        <div class="ico">音</div><h3>${esc(t.title)}</h3><p>${esc(t.subtitle)} · ${fmt(t.dur)}</p></div>`).join('')}
-    </div>
+    ${cats.map(cat => `
+      <div class="section-title" style="margin-top:18px"><h2 style="font-size:17px">${esc(cat)}</h2><small>${esc(catNote[cat] || '')}</small></div>
+      <div class="grid">
+        ${S.music.filter(t => t.cat === cat).map(t => `<div class="card entry ${t.id===cur.id?'music-active':''}" data-m="${t.id}">
+          <div class="ico">音</div><h3>${esc(t.title)}</h3><p>${esc(t.scene || t.subtitle)} · ${fmt(t.dur)}</p></div>`).join('')}
+      </div>`).join('')}
     <div class="note">音樂音量固定 0.72，唔會因為播語音而自動變細；你想靜就可以撳「停一停」。</div>`;
   m.querySelectorAll('[data-m]').forEach(el => el.onclick = () => { S.musicId = el.dataset.m; LSset('hyp_music', S.musicId); if (S.musicOn) startMusic(); renderMusic(m); });
   $('#musicToggle').onclick = () => { if (S.musicOn) stopMusic(); else startMusic(); renderMusic(m); };
   $('#musicVol').oninput = e => { BGM.volume = (+e.target.value) / 100; };
 }
 function startMusic() {
-  const t = S.music.find(x => x.id === S.musicId); if (!t) return;
+  let t = S.music.find(x => x.id === S.musicId);
+  if (!t) { t = S.music[0]; if (!t) return; S.musicId = t.id; }
   BGM.src = t.file; BGM.volume = 0.72; BGM.loop = true;
   BGM.play().catch(e => console.warn('音樂播唔到', e));
   S.musicOn = true;

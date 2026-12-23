@@ -1,6 +1,101 @@
 [
- {"id":"m01","file":"music/m01.mp3","title":"晨光微塵","subtitle":"柔和鋼琴與氛圍墊底，適合引導前放鬆","dur":600},
- {"id":"m02","file":"music/m02.mp3","title":"沉入玄黑","subtitle":"低頻暖意、深沉寧靜，適合深層放鬆","dur":600},
- {"id":"m03","file":"music/m03.mp3","title":"夢境之門","subtitle":"空靈悠長，適合自我催眠與睡前","dur":600},
- {"id":"m04","file":"music/m04.mp3","title":"意識初萌","subtitle":"極簡氛圍，適合冥想與專注","dur":600}
+ {
+  "id": "deep",
+  "file": "music/g_deep.mp3",
+  "title": "沉淵低頻",
+  "cat": "深層催眠",
+  "scene": "誘導深化・分離・內在探索",
+  "subtitle": "低頻暗黑長音，鬆開意識防衛，適合深層催眠誘導。",
+  "dur": 600
+ },
+ {
+  "id": "zen",
+  "file": "music/g_zen.mp3",
+  "title": "暗黑禪",
+  "cat": "深層催眠",
+  "scene": "深層引導・隱喻・放下",
+  "subtitle": "低頻 drone 與悠長人聲吟唱，陪你沉入內在。",
+  "dur": 600
+ },
+ {
+  "id": "light",
+  "file": "music/g_light.mp3",
+  "title": "蒼窗微光",
+  "cat": "深層催眠",
+  "scene": "設定目標・後催眠錨定・價值對齊",
+  "subtitle": "透亮而緩慢的 drone，為改變注入希望感。",
+  "dur": 600
+ },
+ {
+  "id": "drum",
+  "file": "music/g_drum.mp3",
+  "title": "薩滿鼓・旅程",
+  "cat": "薩滿旅程",
+  "scene": "資源發掘・信念回溯・重整治療",
+  "subtitle": "持續薩滿鼓點，帶你進入內在旅程。",
+  "dur": 600
+ },
+ {
+  "id": "temple",
+  "file": "music/g_temple.mp3",
+  "title": "數位禪寺",
+  "cat": "禪修靜心",
+  "scene": "讀心法・表象系統・信念辨識",
+  "subtitle": "寺院般空靈的 drone，適合靜坐、觀察與覺察。",
+  "dur": 600
+ },
+ {
+  "id": "sleep",
+  "file": "music/g_sleep.mp3",
+  "title": "安眠催眠曲",
+  "cat": "安睡助眠",
+  "scene": "睡前・自我催眠・安睡",
+  "subtitle": "為催眠放鬆而寫的柔和音景，伴你入睡。",
+  "dur": 600
+ },
+ {
+  "id": "rain",
+  "file": "music/g_rain.mp3",
+  "title": "溫柔夜雨",
+  "cat": "安睡助眠",
+  "scene": "親和感・漸進肌肉放鬆・減壓",
+  "subtitle": "連綿細雨，穩定而安全，讓身體逐寸鬆開。",
+  "dur": 600
+ },
+ {
+  "id": "birds",
+  "file": "music/g_birds.mp3",
+  "title": "林間晨雨",
+  "cat": "落地覺察",
+  "scene": "五感落地・醒來・醒後復位",
+  "subtitle": "雨聲與遠處鳥鳴，幫你安全返嚟、感官復位。",
+  "dur": 600
+ },
+ {
+  "id": "forest",
+  "file": "music/g_forest.mp3",
+  "title": "熱帶雨林",
+  "cat": "落地覺察",
+  "scene": "痛症意象・身心掃描・接地",
+  "subtitle": "雨林深處的自然聲場，穩定身心、減低不適。",
+  "dur": 600
+ },
+ {
+  "id": "bud",
+  "file": "music/m04.mp3",
+  "title": "意識初萌",
+  "cat": "自我催眠",
+  "scene": "種植暗示・指令設計・感官想像",
+  "subtitle": "極簡氛圍，意識初醒，適合自我催眠與創意想像。",
+  "dur": 600
+ },
+ {
+  "id": "bio",
+  "file": "music/g_bio.mp3",
+  "title": "星海呼吸",
+  "cat": "自我催眠",
+  "scene": "激發動力・未來演進・自信",
+  "subtitle": "柔和律動 ambient，為自信與改變注入動力。",
+  "dur": 600
+ }
 ]
