@@ -196,6 +196,7 @@ function renderHome(m) {
   const pct = Math.round(done / d.chapters.length * 100);
   m.innerHTML = `
     <div class="hero">
+      <div class="hero-emblem" aria-hidden="true"></div>
       <div class="hero-kicker">我親身讀完，親身帶你練</div>
       <h1>Win 神・催眠術</h1>
       <p>我將全書 36 章、36 張技術卡、25 套親身引導、自我催眠同 4 首催眠音樂，一次過整理好陪住你。</p>

@@ -32,6 +32,14 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 @keyframes sheen{0%{transform:translateX(-140%) skewX(-22deg)}60%,100%{transform:translateX(240%) skewX(-22deg)}}
 @keyframes halo{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
 @keyframes pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes emblemBreath{0%{opacity:var(--em-o1);transform:scale(1)}100%{opacity:var(--em-o2);transform:scale(1.035)}}
+
+/* 全頁黑金法陣背景水印（logo 原圖符號） */
+.bg-emblem{position:fixed;inset:0;z-index:-1;pointer-events:none;--em-o1:.09;--em-o2:.18;
+  background:url(icons/emblem-bg-gold-720.webp) center 44%/min(96vmin,800px) no-repeat;
+  mix-blend-mode:screen;filter:drop-shadow(0 0 26px rgba(212,175,55,.3));
+  animation:emblemBreath 13s ease-in-out infinite alternate}
+[data-theme="light"] .bg-emblem{--em-o1:.06;--em-o2:.13;mix-blend-mode:multiply;filter:none}
 
 button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 input,textarea{font:inherit;color:var(--text);background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;box-shadow:inset 0 2px 6px rgba(0,0,0,.35)}
@@ -45,9 +53,9 @@ input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(21
 [data-theme="light"] .topbar{background:linear-gradient(180deg,rgba(244,239,224,.96) 78%,rgba(244,239,224,0))}
 .brand{display:flex;align-items:center;gap:12px;cursor:pointer}
 .avatar{width:46px;height:46px;flex:none;border-radius:50%;position:relative;display:grid;place-items:center;
-  font-size:20px;font-weight:800;color:#2a1d04;
-  background:radial-gradient(circle at 32% 24%,#fff8de 0%,#f0d27a 28%,#c99a2e 62%,#6b4e10 100%);
-  box-shadow:0 0 0 2px #f6d87a,0 0 18px var(--glow),0 6px 14px rgba(0,0,0,.6),inset 0 -3px 6px rgba(0,0,0,.4),inset 0 2px 4px rgba(255,255,255,.7)}
+  background:radial-gradient(circle at 35% 28%,#141c34 0%,#0a0d18 60%,#04050a 100%);
+  box-shadow:0 0 0 2px #f6d87a,0 0 0 3.5px rgba(122,91,18,.85),0 0 20px var(--glow),0 6px 14px rgba(0,0,0,.6),inset 0 2px 6px rgba(0,0,0,.75)}
+.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;filter:drop-shadow(0 0 5px rgba(212,175,55,.4))}
 .avatar::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0%,#fff3c4 12%,transparent 25%,transparent 50%,#d4af37 62%,transparent 76%);animation:halo 9s linear infinite;z-index:-1;filter:blur(1px)}
 .brand-title{font-size:18px;font-weight:800;letter-spacing:.08em;
   background:var(--metal);-webkit-background-clip:text;background-clip:text;color:transparent;
@@ -96,6 +104,15 @@ main{padding:6px 16px 28px}
 .hero p{position:relative;z-index:1;margin:0;color:#d8cba7;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
 [data-theme="light"] .hero{background:linear-gradient(145deg,#fffbe9,#f4ebd0) padding-box,var(--foil) border-box}
 [data-theme="light"] .hero p{color:#5c5034;text-shadow:none}
+/* Hero 右邊黑金法陣（純金版，screen 融合令黑底透明） */
+.hero-emblem{position:absolute;right:-26px;top:50%;width:min(46%,330px);aspect-ratio:1;transform:translateY(-50%);
+  background:url(icons/emblem-bg-gold-720.webp) center/contain no-repeat;
+  opacity:.36;mix-blend-mode:screen;pointer-events:none;z-index:0;
+  filter:drop-shadow(0 0 18px rgba(212,175,55,.5));
+  animation:emblemFloat 14s ease-in-out infinite alternate}
+[data-theme="light"] .hero-emblem{mix-blend-mode:multiply;opacity:.15;filter:none}
+@keyframes emblemFloat{0%{transform:translateY(-50%) rotate(-2deg) scale(1)}100%{transform:translateY(-50%) rotate(2deg) scale(1.03)}}
+@media(max-width:600px){.hero-emblem{right:-16%;width:62%;top:46%;opacity:.22;animation:none;transform:translateY(-50%)}}
 
 .stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
 .stat{border-radius:14px;padding:12px 8px;text-align:center;
