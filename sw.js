@@ -1,4 +1,4 @@
-const CACHE = 'win-shen-hypnosis-v15';
+const CACHE = 'win-shen-hypnosis-v16';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './data.json', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/logo-symbol-256.webp', './icons/emblem-bg-gold-720.webp', './practices.json', './self_hypnosis.json', './music.json', './manual/', './manual/index.html'];
 
 self.addEventListener('install', e => {

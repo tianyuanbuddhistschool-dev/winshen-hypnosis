@@ -352,7 +352,7 @@ function renderPractice(m = $('#main')) {
   if (!cur) { m.innerHTML = '<div class="card">讀唔到引導資料</div>'; return; }
   const ch = S.data.chapters[cur.chapter] || S.data.chapters[0];
   m.innerHTML = `
-    <div class="section-title"><h2>我帶你親身練</h2><small>${list.length} 套引導 · 跟足原書 · 每套約三至五分鐘</small></div>
+    <div class="section-title"><h2>我帶你親身練</h2><small>${list.length} 套引導 · 跟足原書 · 二十五套短引導＋三套十分鐘以上長引導</small></div>
     <div class="chips">${list.map(p => `<button class="chip ${p.id===cur.id?'active':''}" data-p="${p.id}">${esc(p.title)}</button>`).join('')}</div>
     <div class="card practice-card">
       <h3>${esc(cur.title)}</h3><p class="desc">${esc(cur.desc)}</p>
