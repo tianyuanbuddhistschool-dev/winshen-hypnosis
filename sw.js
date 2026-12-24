@@ -1,4 +1,4 @@
-const CACHE = 'win-shen-hypnosis-v16';
+const CACHE = 'win-shen-hypnosis-v17';
 const ASSETS = ['./', './index.html', './styles.css', './app.js', './data.json', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/logo-symbol-256.webp', './icons/emblem-bg-gold-720.webp', './practices.json', './self_hypnosis.json', './music.json', './manual/', './manual/index.html'];
 
 self.addEventListener('install', e => {
@@ -37,7 +37,21 @@ self.addEventListener('fetch', e => {
     return;
   }
 
-  // 其他靜態資源（JS/CSS/JSON/MP3/圖）cache-first：離線照讀
+  // 資料檔（JSON）用 network-first：有網即攞最新章節／引導／卡片，冇網先用快取
+  if (url.pathname.endsWith('.json')) {
+    e.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy));
+        }
+        return res;
+      }).catch(() => caches.match(req))
+    );
+    return;
+  }
+
+  // 其他靜態資源（JS/CSS/MP3/圖）cache-first：離線照讀
   e.respondWith(
     caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res && res.ok) {
